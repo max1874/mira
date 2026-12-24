@@ -76,7 +76,7 @@ import SwiftUI
 
     func turnOffDisplay() {
         panel.hide()
-        pmset("displaysleepnow")
+        pmsetWhenStill("displaysleepnow")
     }
 
     // Sleep in the Apple menu leaves Bluetooth on, and on an M5 Mac it then wakes the closed Mac about once a minute.
@@ -90,7 +90,7 @@ import SwiftUI
                 center.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: nil) { _ in self.screensWoke() },
             ]
         }
-        pmset("sleepnow")
+        pmsetWhenStill("sleepnow")
     }
 
     func openActivityMonitor() {
@@ -101,6 +101,14 @@ import SwiftUI
     // Apple silicon has no public API for display sleep; pmset is what the system ships.
     private func pmset(_ command: String) {
         _ = try? Process.run(URL(fileURLWithPath: "/usr/bin/pmset"), arguments: [command])
+    }
+
+    // The key coming up, or the hand leaving the mouse, would light the screen again and cancel the sleep, so wait for
+    // a second without input. Ten seconds after the press, the Mac is in use or has already slept with the lid.
+    private func pmsetWhenStill(_ command: String, until deadline: Date = Date() + 10) {
+        guard Date() < deadline else { return }
+        guard idleTime < 1 else { return pmset(command) }
+        Timer.scheduledTimer(withTimeInterval: 1 - idleTime, repeats: false) { _ in self.pmsetWhenStill(command, until: deadline) }
     }
 
     // Closing the lid or pulling the cable after Sleep wakes the Mac for a moment, and it must sleep again without
@@ -129,9 +137,13 @@ import SwiftUI
         if Bluetooth.isOn { UserDefaults.standard.removeObject(forKey: Self.bluetoothOffKey) }
     }
 
+    private var idleTime: TimeInterval {
+        CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: CGEventType(rawValue: ~0)!)
+    }
+
     // Wakes when the idle time could first reach the delay, so an active user costs one wakeup per 10 s.
     private func checkIdle() {
-        let idle = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: CGEventType(rawValue: ~0)!)
+        let idle = idleTime
         if idle < Self.quickOffDelay {
             displayOffSent = false
         } else if !displayOffSent && !displaySleepHeld() {

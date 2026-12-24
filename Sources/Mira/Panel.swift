@@ -14,6 +14,7 @@ struct Panel: View {
             switches
             HStack(spacing: 6) {
                 Button("Sleep", action: app.sleep)
+                    .keyboardShortcut("s", modifiers: [.control, .shift, .command]) // ⌃⇧⌘M, then S with the same keys held
                 Button("Display Off", action: app.turnOffDisplay)
                 Button("Activity Monitor", action: app.openActivityMonitor)
                 Spacer(minLength: 0)
