@@ -13,7 +13,7 @@ It reads nothing until it is shown. Stats and iStat Menus sample the system arou
 | Display Off After 10s | Turns the displays off after 10 seconds without keyboard or mouse input, unless a video, call or game is holding the display on. Screenshots and screen control by AI agents (Chrome capturing a page, Codex Computer Use) do not count. Your own System Settings timeout is never changed: switch this off and it applies again. Remembered across launches. Uses one timer wakeup per 10 seconds while on, none while off. |
 | Open at Login | Adds Mira to Login Items; started at login it stays out of sight until ⌃⇧⌘M. |
 | Sleep | **⌃⇧⌘S** while the panel is up, or the button. Once keyboard and mouse have been still for a second, it turns Bluetooth off, puts the Mac to sleep, and turns Bluetooth back on when the screen next wakes. The Apple menu's Sleep leaves Bluetooth on, and on an M5 MacBook Pro it then woke the closed Mac about once a minute; with it off the Mac slept 99% of the time. While it sleeps a Bluetooth keyboard or mouse cannot wake it. Uses private IOBluetooth functions; if macOS drops them, it only sleeps. |
-| Display Off | Turns every display off (`pmset displaysleepnow`) once keyboard and mouse have been still for a second. The Mac keeps running. |
+| Display Off | Turns every display off (`pmset displaysleepnow`) once keyboard and mouse have been still for a second. The Mac keeps running. Summoning the panel again calls it, or Sleep, off. |
 | Activity Monitor | Opens Activity Monitor for the full picture. |
 
 Menus follow the system language (English, 简体中文).

@@ -25,6 +25,7 @@ import SwiftUI
     @ObservationIgnored private var displayOffSent = false
     @ObservationIgnored private var sleepObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var awakeSince: Date?
+    @ObservationIgnored private var stillTimer: Timer?
     @ObservationIgnored private var hotKey: EventHotKeyRef?
     @ObservationIgnored private lazy var panel = FloatingPanel(content: Panel(app: self)) { [unowned self] in monitor.stop() }
 
@@ -39,6 +40,7 @@ import SwiftUI
     }
 
     func show() {
+        stillTimer?.invalidate()
         openAtLogin = SMAppService.mainApp.status == .enabled // can also change in System Settings
         monitor.start()
         panel.present()
@@ -104,11 +106,14 @@ import SwiftUI
     }
 
     // The key coming up, or the hand leaving the mouse, would light the screen again and cancel the sleep, so wait for
-    // a second without input. Ten seconds after the press, the Mac is in use or has already slept with the lid.
+    // a second without input, ten at most. Summoning the panel again calls it off, and so does sleeping with the lid meanwhile.
     private func pmsetWhenStill(_ command: String, until deadline: Date = Date() + 10) {
+        stillTimer?.invalidate()
         guard Date() < deadline else { return }
         guard idleTime < 1 else { return pmset(command) }
-        Timer.scheduledTimer(withTimeInterval: 1 - idleTime, repeats: false) { _ in self.pmsetWhenStill(command, until: deadline) }
+        stillTimer = .scheduledTimer(withTimeInterval: 1 - idleTime, repeats: false) { timer in
+            if -timer.fireDate.timeIntervalSinceNow < 1 { self.pmsetWhenStill(command, until: deadline) }
+        }
     }
 
     // Closing the lid or pulling the cable after Sleep wakes the Mac for a moment, and it must sleep again without
