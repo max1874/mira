@@ -1,11 +1,12 @@
 # mira
 
-Max's summon-on-demand panel, public (2026-12-13 Max dropped the menu bar: "我直接有需要的时候呼出 app 就好了", "菜单栏的复杂逻辑都去掉吧"; with the bar gone, MaxBar became Mira in 1.7.0: "look!" in Spanish and Italian, and the star whose name is Latin for "wonderful", which brightens and fades from view). The whole product is four files in `Sources/Mira/`: `main.swift` (launch), `App.swift` (state, switches, hot key, the floating panel window), `Monitor.swift` (readings), `Panel.swift` (the SwiftUI view). Keep it that small: every feature has to earn its lines, and nothing may run while the panel is hidden (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is on. Readings start when the panel shows and stop when it hides.
+Max's summon-on-demand panel, public (2026-12-13 Max dropped the menu bar: "我直接有需要的时候呼出 app 就好了", "菜单栏的复杂逻辑都去掉吧"; with the bar gone, MaxBar became Mira in 1.7.0: "look!" in Spanish and Italian, and the star whose name is Latin for "wonderful", which brightens and fades from view). The whole product is four files in `Sources/Mira/`: `main.swift` (launch), `App.swift` (state, switches, hot key, the floating panel window), `Monitor.swift` (readings), `Panel.swift` (the SwiftUI view). Keep it that small: every feature has to earn its lines, and nothing may run while the panel is hidden (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is on, and Sleep's two notification observers from the press until the first sleep after ten minutes awake. Readings start when the panel shows and stop when it hides.
 
 ## Essential variable
 
 - Keep Awake: `pmset -g assertions | grep Mira` shows a `PreventUserIdleSystemSleep` assertion named `Mira` while checked, and none after unchecking.
-- Turn Off Display: `pmset -g log | grep "Display is turned off"` gains a line at the click.
+- Sleep: `pmset -g log` shows `Software Sleep`, and until the lid opens no `DarkWake` line names `centauri-beta` (Bluetooth; about one a minute with Bluetooth left on, 2026-12-23: asleep 18% of 194 min; off, 2026-12-24: 99% of 84 min). After the screen wakes, Bluetooth is on again. Closing the lid after pressing it wakes the Mac for a moment and must switch Bluetooth off again.
+- Display Off: `pmset -g log | grep "Display is turned off"` gains a line at the click.
 - Display Off After 10s: with it checked and no input for 10 s, that same line appears about 10 s after the last input, again after every wake; never while `pmset -g assertions` shows `PreventUserIdleDisplaySleep 1`.
 
 - Readings: with the panel up, the numbers change every second and match `top -l 2 -s 1 -o cpu` within a few points (`ps` gives a recent average, and has no kernel_task); after it hides, Mira's CPU time (`ps -o time= -p $(pgrep -x Mira)`) stops growing.

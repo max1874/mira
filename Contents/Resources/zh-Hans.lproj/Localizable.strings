@@ -1,6 +1,7 @@
 "Keep Awake" = "不睡眠";
 "Display Off After 10s" = "闲置 10 秒熄屏";
-"Turn Off Display" = "关闭屏幕";
+"Sleep" = "睡眠";
+"Display Off" = "关闭屏幕";
 "Activity Monitor" = "活动监视器";
 "Open at Login" = "登录时启动";
 "User" = "用户";

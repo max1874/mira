@@ -29,6 +29,8 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Sleep turns Bluetooth off so it cannot wake the Mac, then back on when you return.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

@@ -6,10 +6,11 @@ import ServiceManagement
 import SwiftUI
 
 /// Everything Mira does. Nothing runs while the panel is hidden, except the idle timer of
-/// Display Off After 10s while that is on.
+/// Display Off After 10s while that is on, and Sleep's two observers until the first sleep after it is over.
 @Observable final class Mira {
     private static let quickOffKey = "quickDisplayOff"
     private static let quickOffDelay: TimeInterval = 10
+    private static let bluetoothOffKey = "bluetoothOff"
 
     let monitor = SystemMonitor()
     private(set) var quickOff = false
@@ -19,10 +20,13 @@ import SwiftUI
 
     @ObservationIgnored private var idleTimer: Timer?
     @ObservationIgnored private var displayOffSent = false
+    @ObservationIgnored private var sleepObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private var awakeSince: Date?
     @ObservationIgnored private var hotKey: EventHotKeyRef?
     @ObservationIgnored private lazy var panel = FloatingPanel(content: Panel(app: self)) { [unowned self] in monitor.stop() }
 
     init() {
+        restoreBluetooth()
         if UserDefaults.standard.bool(forKey: Self.quickOffKey) { setQuickOff(true) }
         registerHotKey()
     }
@@ -69,7 +73,21 @@ import SwiftUI
 
     func turnOffDisplay() {
         panel.hide()
-        sleepDisplays()
+        pmset("displaysleepnow")
+    }
+
+    // Sleep in the Apple menu leaves Bluetooth on, and on an M5 Mac it then wakes the closed Mac about once a minute.
+    func sleep() {
+        panel.hide()
+        awakeSince = Date()
+        if Bluetooth.isOn && sleepObservers.isEmpty {
+            let center = NSWorkspace.shared.notificationCenter
+            sleepObservers = [
+                center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: nil) { _ in self.willSleep() },
+                center.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: nil) { _ in self.screensWoke() },
+            ]
+        }
+        pmset("sleepnow")
     }
 
     func openActivityMonitor() {
@@ -77,9 +95,35 @@ import SwiftUI
         NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"), configuration: .init())
     }
 
-    // Apple silicon has no public API for this; pmset is what the system ships.
-    private func sleepDisplays() {
-        _ = try? Process.run(URL(fileURLWithPath: "/usr/bin/pmset"), arguments: ["displaysleepnow"])
+    // Apple silicon has no public API for display sleep; pmset is what the system ships.
+    private func pmset(_ command: String) {
+        _ = try? Process.run(URL(fileURLWithPath: "/usr/bin/pmset"), arguments: [command])
+    }
+
+    // Closing the lid or pulling the cable after Sleep wakes the Mac for a moment, and it must sleep again without
+    // Bluetooth; once it has been awake for ten minutes, the next sleep is no longer this one.
+    private func willSleep() {
+        if let awakeSince, -awakeSince.timeIntervalSinceNow > 600 {
+            sleepObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
+            sleepObservers = []
+            return
+        }
+        awakeSince = nil
+        guard Bluetooth.isOn else { return }
+        UserDefaults.standard.set(true, forKey: Self.bluetoothOffKey)
+        Bluetooth.set(false)
+    }
+
+    private func screensWoke() {
+        awakeSince = awakeSince ?? Date()
+        restoreBluetooth()
+    }
+
+    // The mark is on disk, and stays until Bluetooth is really on, so a restart during sleep still brings it back.
+    private func restoreBluetooth() {
+        guard UserDefaults.standard.bool(forKey: Self.bluetoothOffKey) else { return }
+        Bluetooth.set(true)
+        if Bluetooth.isOn { UserDefaults.standard.removeObject(forKey: Self.bluetoothOffKey) }
     }
 
     // Wakes when the idle time could first reach the delay, so an active user costs one wakeup per 10 s.
@@ -88,7 +132,7 @@ import SwiftUI
         if idle < Self.quickOffDelay {
             displayOffSent = false
         } else if !displayOffSent && !displaySleepHeld() {
-            sleepDisplays()
+            pmset("displaysleepnow")
             displayOffSent = true
         }
         let next = idle < Self.quickOffDelay ? Self.quickOffDelay - idle : Self.quickOffDelay
@@ -113,6 +157,27 @@ import SwiftUI
         }, 1, &event, Unmanaged.passUnretained(self).toOpaque(), nil)
         let id = EventHotKeyID(signature: OSType(0x4D495241), id: 1) // "MIRA"
         RegisterEventHotKey(UInt32(kVK_ANSI_M), UInt32(controlKey | shiftKey | cmdKey), id, GetApplicationEventTarget(), 0, &hotKey)
+    }
+}
+
+/// macOS has no public Bluetooth switch; these are the private functions blueutil uses. Without them Sleep only sleeps.
+private enum Bluetooth {
+    private static let framework = dlopen("/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth", RTLD_LAZY)
+    private static let getPower = dlsym(framework, "IOBluetoothPreferenceGetControllerPowerState")
+        .map { unsafeBitCast($0, to: (@convention(c) () -> Int32).self) }
+    private static let setPower = dlsym(framework, "IOBluetoothPreferenceSetControllerPowerState")
+        .map { unsafeBitCast($0, to: (@convention(c) (Int32) -> Void).self) }
+
+    static var isOn: Bool { getPower?() == 1 }
+
+    // Returns once the switch has happened (2 s at most), so the Mac does not fall asleep before it.
+    static func set(_ on: Bool) {
+        guard let setPower else { return }
+        setPower(on ? 1 : 0)
+        for _ in 0..<20 {
+            if isOn == on { return }
+            usleep(100_000)
+        }
     }
 }
 

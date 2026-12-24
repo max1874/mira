@@ -12,10 +12,11 @@ struct Panel: View {
             memory
             processes
             switches
-            HStack {
-                Button("Turn Off Display", action: app.turnOffDisplay)
+            HStack(spacing: 6) {
+                Button("Sleep", action: app.sleep)
+                Button("Display Off", action: app.turnOffDisplay)
                 Button("Activity Monitor", action: app.openActivityMonitor)
-                Spacer()
+                Spacer(minLength: 0)
                 Button("Quit") { NSApp.terminate(nil) }
             }
             .controlSize(.small)

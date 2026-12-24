@@ -1,6 +1,6 @@
 # Mira
 
-A tiny macOS panel you summon when you need it: glance at CPU, memory and the busiest processes, keep the Mac awake, turn the display off. No Dock icon, no menu bar icon, no settings window, no network, no dependencies.
+A tiny macOS panel you summon when you need it: glance at CPU, memory and the busiest processes, keep the Mac awake, turn the display off, put it to sleep for the bag. No Dock icon, no menu bar icon, no settings window, no network, no dependencies.
 
 Press **⌃⇧⌘M** anywhere and the panel appears where Spotlight does; press it again, hit Esc, or click elsewhere and it is gone. Opening Mira from Finder or Spotlight shows it too.
 
@@ -12,7 +12,8 @@ It reads nothing until it is shown. Stats and iStat Menus sample the system arou
 | Keep Awake | Holds a power assertion so the Mac does not idle-sleep while you are away. The display still turns off on its own schedule; closing the lid still sleeps. Off at every launch. |
 | Display Off After 10s | Turns the displays off after 10 seconds without keyboard or mouse input, unless a video or call is holding the display on. Your own System Settings timeout is never changed: switch this off and it applies again. Remembered across launches. Uses one timer wakeup per 10 seconds while on, none while off. |
 | Open at Login | Adds Mira to Login Items; started at login it stays out of sight until ⌃⇧⌘M. |
-| Turn Off Display | Turns every display off now (`pmset displaysleepnow`). The Mac keeps running. |
+| Sleep | Turns Bluetooth off, puts the Mac to sleep, and turns Bluetooth back on when the screen next wakes. The Apple menu's Sleep leaves Bluetooth on, and on an M5 MacBook Pro it then woke the closed Mac about once a minute; with it off the Mac slept 99% of the time. While it sleeps a Bluetooth keyboard or mouse cannot wake it. Uses private IOBluetooth functions; if macOS drops them, it only sleeps. |
+| Display Off | Turns every display off now (`pmset displaysleepnow`). The Mac keeps running. |
 | Activity Monitor | Opens Activity Monitor for the full picture. |
 
 Menus follow the system language (English, 简体中文).
