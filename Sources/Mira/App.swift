@@ -11,6 +11,9 @@ import SwiftUI
     private static let quickOffKey = "quickDisplayOff"
     private static let quickOffDelay: TimeInterval = 10
     private static let bluetoothOffKey = "bluetoothOff"
+    private static let agentHolds: Set = [
+        "Google Chrome: Capturing", "chrome-headless-shell: Capturing", "SkyComputerUseService: Codex Computer Use interaction",
+    ]
 
     let monitor = SystemMonitor()
     private(set) var quickOff = false
@@ -141,11 +144,17 @@ import SwiftUI
     }
 
     // A playing video or a call holds the display awake; the system's own timeout honors that, so ours does too.
+    // An agent's screenshots hold it the same way, for hours, with nobody watching: those do not count.
     private func displaySleepHeld() -> Bool {
-        var status: Unmanaged<CFDictionary>?
-        guard IOPMCopyAssertionsStatus(&status) == kIOReturnSuccess,
-              let levels = status?.takeRetainedValue() as? [String: Int] else { return false }
-        return [kIOPMAssertionTypePreventUserIdleDisplaySleep, kIOPMAssertionTypeNoDisplaySleep].contains { levels[$0, default: 0] > 0 }
+        var byProcess: Unmanaged<CFDictionary>?
+        guard IOPMCopyAssertionsByProcess(&byProcess) == kIOReturnSuccess,
+              let assertions = byProcess?.takeRetainedValue() as? [Int: [[String: Any]]] else { return false }
+        return assertions.values.joined().contains { assertion in
+            let text = { (key: String) in assertion[key] as? String ?? "" }
+            return [kIOPMAssertionTypePreventUserIdleDisplaySleep, kIOPMAssertionTypeNoDisplaySleep].contains(text(kIOPMAssertionTypeKey))
+                && assertion[kIOPMAssertionLevelKey] as? Int != Int(kIOPMAssertionLevelOff)
+                && !Self.agentHolds.contains(text("Process Name") + ": " + text(kIOPMAssertionNameKey))
+        }
     }
 
     // ⌃⇧⌘M from anywhere. A Carbon hot key needs no Accessibility permission and costs nothing until pressed.
