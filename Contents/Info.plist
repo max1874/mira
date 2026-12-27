@@ -8,6 +8,8 @@
 	<string>Mira</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.max1874.mira</string>
 	<key>CFBundleInfoDictionaryVersion</key>

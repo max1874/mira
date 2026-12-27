@@ -32,3 +32,7 @@ Max's Mac runs exactly the published release, never a local build.
 2. `make release` (`asc notarize mira`, from `max1874/apple-developer`) writes `build/Mira-<version>.dmg` and its `.sha256`.
 3. `gh release create v<version> build/Mira-<version>.dmg build/Mira-<version>.dmg.sha256`.
 4. `make install` downloads that release and replaces `/Applications/Mira.app`.
+
+## Icon
+
+A switch pushed on, whose knob is a lamp (Max, 2026-12-27: "把 roombridge 的 logo 给 mira"; it replaced the ∞ from the MaxBar days). Drawn in `design/icon-light.svg` and `design/icon-dark.svg`; `design/AppIcon.icon` is made from them with the `render-icon` skill (`icon.ts package`, after removing the tile's `rx`), and `make app` compiles it.

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- The app icon: a switch pushed on, whose knob is a lamp. The light version. AppIcon.icon is made from both. -->
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e9eaed"/></linearGradient>
+    <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="650" cy="512" r="560"><stop offset=".32" stop-color="#ffb088"/><stop offset=".46" stop-color="#f79dbd"/><stop offset=".62" stop-color="#a486fb"/><stop offset=".8" stop-color="#4a74fa"/><stop offset="1" stop-color="#2354e6"/></radialGradient>
+    <radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="650" cy="512" r="200"><stop stop-color="#fffef6"/><stop offset=".55" stop-color="#fff0c0"/><stop offset="1" stop-color="#ffd277"/></radialGradient>
+    <linearGradient id="trackRim" x2=".7" y2="1"><stop stop-color="#b9c6ff"/><stop offset=".55" stop-color="#b9c6ff" stop-opacity=".35"/><stop offset="1" stop-color="#b9c6ff" stop-opacity=".8"/></linearGradient>
+    <linearGradient id="lampRim" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
+    <filter id="blur8" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1424" height="1424"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blur18" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1424" height="1424"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="blur34" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1424" height="1424"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="blur70" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1424" height="1424"><feGaussianBlur stdDeviation="70"/></filter>
+    <path id="track" d="M372 242H652A270 270 0 0 1 652 782H372A270 270 0 0 1 372 242Z"/>
+    <path id="knob" d="M650 322A190 190 0 0 1 650 702A190 190 0 0 1 650 322Z"/>
+    <clipPath id="inTrack"><use href="#track"/></clipPath>
+    <clipPath id="inKnob"><use href="#knob"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#tile)"/>
+  <use href="#track" fill="url(#light)" opacity=".55" transform="translate(0 26)" filter="url(#blur34)"/>
+  <use href="#track" fill="url(#light)"/>
+  <g clip-path="url(#inTrack)">
+    <use href="#track" fill="none" stroke="#b9c6ff" stroke-width="34" opacity=".45" transform="translate(3 5)" filter="url(#blur8)"/>
+    <use href="#track" fill="none" stroke="url(#trackRim)" stroke-width="9"/>
+    <use href="#knob" fill="#ff8f5a" opacity=".6" transform="translate(0 16)" filter="url(#blur18)"/>
+    <use href="#knob" fill="#ffc07a" opacity=".45" filter="url(#blur70)"/>
+    <use href="#knob" fill="#ffc07a" opacity=".9" filter="url(#blur18)"/>
+  </g>
+  <use href="#knob" fill="url(#lamp)"/>
+  <g clip-path="url(#inKnob)">
+    <use href="#knob" fill="none" stroke="#fff" stroke-width="34" opacity=".45" transform="translate(3 5)" filter="url(#blur8)"/>
+    <use href="#knob" fill="none" stroke="url(#lampRim)" stroke-width="9"/>
+  </g>
+</svg>
